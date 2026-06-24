@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -7,7 +6,7 @@ namespace Client.Scripts.Task3
 {
     public class PopupView : MonoBehaviour
     {
-        [SerializeField] private GameObject _popupObject;
+        [SerializeField] private CanvasGroup _canvasGroup;
         [SerializeField] private TMP_Text _titleText;
         [SerializeField] private TMP_Text _bodyText;
         [SerializeField] private Transform _buttonsContainer;
@@ -47,12 +46,16 @@ namespace Client.Scripts.Task3
 
         public void Show()
         {
-            _popupObject.SetActive(true);
+            _canvasGroup.alpha = 1f;
+            _canvasGroup.interactable = true;
+            _canvasGroup.blocksRaycasts = true;
         }
 
         public void Hide()
         {
-            _popupObject.SetActive(false);
+            _canvasGroup.alpha = 0f;
+            _canvasGroup.interactable = false;
+            _canvasGroup.blocksRaycasts = false;
         }
     }
 }

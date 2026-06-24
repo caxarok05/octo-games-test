@@ -3,13 +3,13 @@ using System.Collections.Generic;
 
 namespace Client.Scripts.Task3
 {
-    public class DataExample
+    public class PopupData
     {
         public string Title { get; }
         public string Body { get; }
         public IReadOnlyList<PopupButtonData> Buttons { get; }
 
-        public DataExample(string title, string body, IReadOnlyList<PopupButtonData> buttons)
+        public PopupData(string title, string body, IReadOnlyList<PopupButtonData> buttons)
         {
             Title = title;
             Body = body;

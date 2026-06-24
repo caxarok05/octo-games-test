@@ -25,8 +25,15 @@ namespace Client.Scripts.Task2
 
             Runtime = new RuntimeData();
 
-            bool hasMain = _saveLoadService.TryLoad(out MainPersistentData mainData);
-            bool hasSettings = _saveLoadService.TryLoad(out SettingsPersistentData settingsData);
+            bool hasMain = _saveLoadService.TryLoad(
+                GameDataSaveIds.MainData,
+                out MainPersistentData mainData
+            );
+
+            bool hasSettings = _saveLoadService.TryLoad(
+                GameDataSaveIds.SettingsData,
+                out SettingsPersistentData settingsData
+            );
 
             Main = hasMain ? mainData : new MainPersistentData();
             Settings = hasSettings ? settingsData : new SettingsPersistentData();
@@ -44,18 +51,18 @@ namespace Client.Scripts.Task2
 
         public bool SaveMainData()
         {
-            return _saveLoadService.Save(Main);
+            return _saveLoadService.Save(GameDataSaveIds.MainData, Main);
         }
 
         public bool SaveSettingsData()
         {
-            return _saveLoadService.Save(Settings);
+            return _saveLoadService.Save(GameDataSaveIds.SettingsData, Settings);
         }
 
         public bool DeleteAll()
         {
-            bool mainDeleted = _saveLoadService.Delete<MainPersistentData>();
-            bool settingsDeleted = _saveLoadService.Delete<SettingsPersistentData>();
+            bool mainDeleted = _saveLoadService.Delete(GameDataSaveIds.MainData);
+            bool settingsDeleted = _saveLoadService.Delete(GameDataSaveIds.SettingsData);
 
             return mainDeleted || settingsDeleted;
         }

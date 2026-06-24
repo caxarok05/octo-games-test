@@ -1,4 +1,4 @@
-﻿namespace Client.Scripts.task5
+﻿namespace Client.Scripts.Task5
 {
     public class Enemy : GameplayEntity //Example of entity
     {

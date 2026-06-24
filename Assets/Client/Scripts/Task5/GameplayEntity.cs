@@ -1,7 +1,7 @@
 ﻿using System;
 using UnityEngine;
 
-namespace Client.Scripts.task5
+namespace Client.Scripts.Task5
 {
     public class GameplayEntity : MonoBehaviour, IGameplayEntity
     {
@@ -12,6 +12,21 @@ namespace Client.Scripts.task5
         public bool IsValid => this != null;
 
         public bool IsGameplayActive => IsValid && _isGameplayActive && isActiveAndEnabled;
+
+        private void OnEnable()
+        {
+            ActivityChanged?.Invoke();
+        }
+
+        private void OnDisable()
+        {
+            ActivityChanged?.Invoke();
+        }
+
+        private void OnDestroy()
+        {
+            ActivityChanged?.Invoke();
+        }
 
         public void SetGameplayActive(bool value)
         {

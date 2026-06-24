@@ -89,6 +89,7 @@ GameObject:
   - component: {fileID: 6272144445556761260}
   - component: {fileID: 6747032049500269855}
   - component: {fileID: 6356742834937080453}
+  - component: {fileID: 7109591209069925012}
   m_Layer: 5
   m_Name: ExamplePopUp
   m_TagString: Untagged
@@ -137,10 +138,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 729e1baa43d849ecbc17dc03181f48e2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _popupObject: {fileID: 265091754312422836}
+  _canvasGroup: {fileID: 7109591209069925012}
   _titleText: {fileID: 8657955447834685991}
   _bodyText: {fileID: 686965456956080022}
   _buttonsContainer: {fileID: 5401734693047107538}
+--- !u!225 &7109591209069925012
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 315256312668051892}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1008232532640591258
 GameObject:
   m_ObjectHideFlags: 0

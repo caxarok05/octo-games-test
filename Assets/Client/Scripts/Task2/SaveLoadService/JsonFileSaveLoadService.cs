@@ -7,55 +7,72 @@ namespace Client.Scripts.Task2
 {
     public class JsonFileSaveLoadService : ISaveLoadService
     {
-        private const string SaveFolderName = "Saves";
-        private const string FileExtension = ".json";
+        private readonly SaveLoadConfig _config;
 
-        private readonly string _saveFolderPath;
-
-        public JsonFileSaveLoadService()
+        public JsonFileSaveLoadService(SaveLoadConfig config)
         {
-            _saveFolderPath = Path.Combine(Application.persistentDataPath, SaveFolderName);
+            _config = config ?? throw new ArgumentNullException(nameof(config));
         }
 
-        public bool Save<T>(T data) where T : PersistentData
+        public bool Save<T>(string saveId, T data) where T : class
         {
-            if (data == null)
+            if (string.IsNullOrWhiteSpace(saveId))
             {
-                Debug.LogWarning("Save failed: data is null.");
+                Debug.LogWarning("Save failed: save id is null or empty.");
                 return false;
             }
+
+            if (data == null)
+            {
+                Debug.LogWarning($"Save failed: data is null. SaveId: {saveId}");
+                return false;
+            }
+
+            string path = GetSavePath(saveId);
+            string tempPath = path + ".tmp";
+            string backupPath = path + ".bak";
 
             try
             {
                 EnsureSaveFolderExists();
-
-                string path = GetSavePath(data.SaveId);
-                string tempPath = path + ".tmp";
 
                 string json = JsonConvert.SerializeObject(data, Formatting.Indented);
 
                 File.WriteAllText(tempPath, json);
 
                 if (File.Exists(path))
-                    File.Delete(path);
+                {
+                    File.Replace(tempPath, path, backupPath, true);
+                }
+                else
+                {
+                    File.Move(tempPath, path);
+                }
 
-                File.Move(tempPath, path);
+                DeleteFileIfExists(backupPath);
 
                 return true;
             }
             catch (Exception exception)
             {
-                Debug.LogWarning($"Save failed. SaveId: {data.SaveId}. Error: {exception.Message}");
+                Debug.LogWarning($"Save failed. SaveId: {saveId}. Error: {exception.Message}");
                 return false;
+            }
+            finally
+            {
+                DeleteFileIfExists(tempPath);
             }
         }
 
-        public bool TryLoad<T>(out T data) where T : PersistentData, new()
+        public bool TryLoad<T>(string saveId, out T data) where T : class
         {
             data = null;
 
-            T defaultData = new T();
-            string saveId = defaultData.SaveId;
+            if (string.IsNullOrWhiteSpace(saveId))
+            {
+                Debug.LogWarning("Load failed: save id is null or empty.");
+                return false;
+            }
 
             try
             {
@@ -81,25 +98,25 @@ namespace Client.Scripts.Task2
             }
         }
 
-        public T LoadOrCreate<T>() where T : PersistentData, new()
+        public T LoadOrDefault<T>(string saveId, T defaultValue) where T : class
         {
-            return TryLoad(out T data)
+            return TryLoad(saveId, out T data)
                 ? data
-                : new T();
+                : defaultValue;
         }
 
-        public bool Exists<T>() where T : PersistentData, new()
+        public bool Exists(string saveId)
         {
-            T defaultData = new T();
-            string path = GetSavePath(defaultData.SaveId);
+            if (string.IsNullOrWhiteSpace(saveId))
+                return false;
 
-            return File.Exists(path);
+            return File.Exists(GetSavePath(saveId));
         }
 
-        public bool Delete<T>() where T : PersistentData, new()
+        public bool Delete(string saveId)
         {
-            T defaultData = new T();
-            string saveId = defaultData.SaveId;
+            if (string.IsNullOrWhiteSpace(saveId))
+                return false;
 
             try
             {
@@ -120,24 +137,38 @@ namespace Client.Scripts.Task2
 
         private void EnsureSaveFolderExists()
         {
-            if (!Directory.Exists(_saveFolderPath))
-                Directory.CreateDirectory(_saveFolderPath);
+            if (!Directory.Exists(_config.SaveFolderPath))
+                Directory.CreateDirectory(_config.SaveFolderPath);
         }
 
         private string GetSavePath(string saveId)
         {
             string safeFileName = GetSafeFileName(saveId);
-            return Path.Combine(_saveFolderPath, safeFileName + FileExtension);
+            return Path.Combine(_config.SaveFolderPath, safeFileName + _config.FileExtension);
         }
 
         private string GetSafeFileName(string fileName)
         {
             foreach (char invalidChar in Path.GetInvalidFileNameChars())
-            {
                 fileName = fileName.Replace(invalidChar, '_');
-            }
 
             return fileName;
+        }
+
+        private void DeleteFileIfExists(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                return;
+
+            try
+            {
+                if (File.Exists(path))
+                    File.Delete(path);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"Failed to delete file: {path}. Error: {exception.Message}");
+            }
         }
     }
 }

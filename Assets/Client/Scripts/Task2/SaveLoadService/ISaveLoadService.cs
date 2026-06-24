@@ -2,14 +2,14 @@
 {
     public interface ISaveLoadService
     {
-        bool Save<T>(T data) where T : PersistentData;
+        bool Save<T>(string saveId, T data) where T : class;
 
-        bool TryLoad<T>(out T data) where T : PersistentData, new();
+        bool TryLoad<T>(string saveId, out T data) where T : class;
 
-        T LoadOrCreate<T>() where T : PersistentData, new();
+        T LoadOrDefault<T>(string saveId, T defaultValue) where T : class;
 
-        bool Exists<T>() where T : PersistentData, new();
+        bool Exists(string saveId);
 
-        bool Delete<T>() where T : PersistentData, new();
+        bool Delete(string saveId);
     }
 }

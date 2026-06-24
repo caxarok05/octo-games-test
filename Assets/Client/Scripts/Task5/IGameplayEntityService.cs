@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace Client.Scripts.task5
+namespace Client.Scripts.Task5
 {
     public interface IGameplayEntityService
     {
